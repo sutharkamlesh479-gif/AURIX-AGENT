@@ -1,125 +1,213 @@
-# AURIX OMEGA
+<!-- AURIX // Premium Project Overview -->
 
-**Evidence-first cyber investigation and reverse-engineering workbench.**
+<div align="center">
 
-OMEGA is a local-first Python toolkit for inspecting artifacts without executing them, analyzing exported security events, comparing builds, correlating timelines, and generating portable reports.
+# ⚡ AURIX
 
-> OMEGA is an investigation aid, not an antivirus verdict. A lack of findings does not prove that a file or computer is safe.
+### INTELLIGENT WORKSPACE AUTOMATION · EVIDENCE-DRIVEN CYBER INVESTIGATION
 
-## Features
+**A dual-engine Python toolkit for building, inspecting, and understanding software workflows.**
 
-- SHA-256 fingerprints, file-format hints, bounded printable strings, and basic PE header metadata.
-- Conservative static review heuristics, labelled as low-confidence signals.
-- JSON and JSONL event ingestion, timestamp normalization, parse-error reporting, and cautious temporal links.
-- File comparison using hashes, sizes, format hints, and printable strings.
-- Structured JSON and self-contained HTML reports that escape untrusted content.
-- Local browser dashboard bound to 127.0.0.1; no API key or external runtime service required.
-- Python tests and GitHub Actions CI.
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-5865F2?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/Status-Active%20Development-orange?style=for-the-badge)](#roadmap)
 
-## Requirements and install
+*Created and developed by **Kamlesh Suthar***
 
-Python 3.11+; Windows, Linux, or macOS.
+</div>
 
-Windows PowerShell:
+---
 
-    py -3.11 -m venv .venv
-    .venv\Scripts\Activate.ps1
-    python -m pip install -e ".[dev]"
-    omega --help
+## ◈ The AURIX ecosystem
 
-Linux/macOS:
+AURIX brings together two distinct, complementary tools in one repository:
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install -e ".[dev]"
-    omega --help
+| Engine | What it does | Best for |
+|---|---|---|
+| **AURIX Agent** | A desktop AI agent that can inspect a selected workspace and use bounded tools, with optional file editing and test execution. | Assisted development workflows |
+| **AURIX OMEGA** | A local-first investigation workbench for static artifact inspection, event analysis, build comparison, and evidence-led reports. | Defensive analysis and investigation |
 
-## Try it
+> **Important:** These are separate applications with separate run instructions. AURIX Agent uses a configured AI provider. OMEGA runs locally and does not require an external AI service.
 
-Inspect a file as data; it is never executed:
+## ◈ Explore the system
 
-    omega inspect path/to/sample.bin --output reports/inspection.json
+```mermaid
+flowchart TB
+    A["⚡ AURIX ECOSYSTEM"] --> B["AURIX Agent"]
+    A --> C["AURIX OMEGA"]
 
-Analyze synthetic or authorized JSON/JSONL event exports:
+    B --> B1["Desktop GUI"]
+    B --> B2["OpenAI-compatible provider"]
+    B --> B3["Workspace-scoped tools"]
+    B --> B4["Opt-in file edits & test runs"]
 
-    omega events examples/sample_events.jsonl --output reports/timeline.json
+    C --> C1["Artifact inspection"]
+    C --> C2["JSON / JSONL event analysis"]
+    C --> C3["Build comparison"]
+    C --> C4["JSON & HTML reports"]
 
-Compare two builds without launching either:
+    B4 --> D["Human review"]
+    C4 --> D
+```
 
-    omega diff build-old.exe build-new.exe --output reports/diff.json
+## ◈ 01 — AURIX Agent
 
-Run a combined evidence-led investigation (artifact, events, and optional baseline):
+**A local desktop assistant for bounded, workspace-focused development tasks.**
 
-    omega investigate --artifact path/to/sample.bin --events examples/sample_events.jsonl --baseline old-build.bin --output reports/case.json
+- Tkinter desktop interface with chat, activity panel, cancellation requests, and provider settings.
+- OpenAI-compatible chat-completions providers, with configurable fallback providers.
+- Multi-step tool-calling loop that uses actual tool results.
+- Workspace-confined file listing, reading, text search, and Git status.
+- File writing and Python test execution are disabled by default and require explicit opt-in.
+- Path checks, size limits, subprocess timeouts, and tool-call limits.
 
-A combined report aggregates the selected analyses and explicitly avoids declaring a system clean or compromised.
+### Agent workflow
 
-Export an existing JSON report as HTML:
+```mermaid
+flowchart LR
+    U["👤 User task"] --> G["AURIX desktop GUI"]
+    G --> P["Configured AI provider"]
+    P --> T["Bounded workspace tools"]
+    T --> R["Tool results"]
+    R --> P
+    P --> O["Proposed result"]
+    O --> H["👤 User reviews changes"]
+```
 
-    omega report reports/timeline.json --html reports/timeline.html
+**Run AURIX Agent (Windows PowerShell):**
 
-Start the local dashboard:
+```powershell
+cd AURIX-Agent
+py -3.11 run_aurix.py
+```
 
-    omega serve
+See the [AURIX Agent guide](AURIX-Agent/README.md) for provider setup, permissions, troubleshooting, and tests.
 
-Then open http://127.0.0.1:8765. The dashboard supports single-file inspection, event analysis, build comparison, and a combined investigation case. It accepts files up to 12 MiB each. It uploads to the OMEGA server on the same computer, bound to loopback only. Stop it with Ctrl+C.
+## ◈ 02 — AURIX OMEGA
 
-## Event format
+**An evidence-first, local-first cyber investigation and reverse-engineering workbench.**
 
-OMEGA accepts a JSON array, an object with an events array, a single event object, or JSONL (one JSON object per line). Useful fields include timestamp/time, event_type/type, process/process_name/image, pid, parent_pid, and source. The included example is synthetic.
+- SHA-256 fingerprints, file-format hints, bounded printable strings, and basic PE metadata.
+- Conservative static-review heuristics, clearly labelled as low-confidence signals.
+- JSON and JSONL event ingestion, timestamp normalization, and cautious timeline associations.
+- File/build comparison using hashes, sizes, format hints, and printable strings.
+- Structured JSON and self-contained HTML reports.
+- Local browser dashboard bound to `127.0.0.1`.
+- Automated tests and GitHub Actions CI.
 
-    {"timestamp":"2026-01-02T10:11:12Z","event_type":"process_start","process":"demo.exe","pid":120,"source":"synthetic-lab"}
-    {"timestamp":"2026-01-02T10:11:14Z","event_type":"file_created","process":"demo.exe","pid":120,"source":"synthetic-lab"}
+### OMEGA analysis pipeline
 
-## Understand the output
+```mermaid
+flowchart TD
+    A["📁 Authorized evidence"] --> B{"Choose analysis"}
+    B --> C["Artifact inspection"]
+    B --> D["Event-log analysis"]
+    B --> E["Build comparison"]
+    C --> F["Evidence model"]
+    D --> F
+    E --> F
+    F --> G["JSON report"]
+    F --> H["HTML report"]
+    G --> I["Human interpretation"]
+    H --> I
+```
 
-- **Severity** estimates impact if a concern is real.
-- **Confidence** describes how strongly evidence supports the observation.
-- A printable string or API reference may be legitimate; it is not a malware verdict.
-- Timeline links indicate temporal association, not proof of causation.
-- “No configured heuristic matched” does not prove a file is safe.
+**Install and run OMEGA (from repository root):**
 
-## Project structure
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+omega --help
+```
 
-    src/aurix_omega/   analysis engine, CLI, local browser dashboard
-    tests/             automated unit tests
-    examples/          synthetic event evidence
-    .github/workflows/ continuous integration
+Example commands:
 
-## Development
+```powershell
+omega inspect path\to\sample.bin --output reports\inspection.json
+omega events examples\sample_events.jsonl --output reports\timeline.json
+omega diff old-build.exe new-build.exe --output reports\diff.json
+omega serve
+```
 
-    python -m pip install -e ".[dev]"
-    python -m compileall -q src tests
-    python -m pytest
+Open `http://127.0.0.1:8765` after starting the local dashboard. See [Architecture](docs/ARCHITECTURE.md) and the [Threat Model](docs/THREAT_MODEL.md).
 
-## Safety boundaries
+## ◈ Repository architecture
 
-Analyze only files and logs you own or are authorized to inspect. The core opens artifacts as data and does not launch them. OMEGA is not a complete malware sandbox, antivirus, decompiler, or guarantee that a system is clean. Imported records can be misleading or forged. Dynamic analysis is out of scope for this initial version.
+```text
+AURIX-AGENT/
+├── AURIX-Agent/          # Desktop AI agent
+│   ├── aurix_agent/      # GUI, agent core, tools, configuration
+│   ├── tests/
+│   └── run_aurix.py
+├── src/aurix_omega/      # OMEGA analysis engine, CLI, dashboard
+├── tests/                # OMEGA tests
+├── examples/             # Synthetic event data
+├── docs/                 # Architecture and threat model
+├── .github/workflows/    # Automated CI workflows
+├── README.md
+├── SECURITY.md
+├── CONTRIBUTING.md
+└── LICENSE
+```
 
-See [SECURITY.md](SECURITY.md) for reporting and safe-use notes.
+## ◈ Security & responsible use
 
-## Roadmap
+- Use these tools only with workspaces, files, and logs you own or are authorized to inspect.
+- Review AI-generated plans and file changes before relying on them.
+- Do not select workspaces containing secrets you do not want to share with your configured AI provider.
+- OMEGA treats inspected artifacts as data; it does not execute samples.
+- OMEGA is not an antivirus, a complete malware sandbox, or a guarantee that a device is clean.
+- Findings and timeline associations are evidence signals, not proof of compromise or causation.
 
-- [x] Static fingerprinting, strings, basic PE header parser
-- [x] JSON/JSONL event normalization and cautious timeline links
-- [x] Build comparison, JSON/HTML report, localhost dashboard
-- [x] Tests and CI
-- [ ] Optional platform-specific telemetry adapters
-- [ ] Interactive evidence graph and timeline UI
-- [ ] Integrity-checked portable investigation bundles
-- [ ] Optional AI summaries with source citations
+Read the [Security Policy](SECURITY.md) and [Threat Model](docs/THREAT_MODEL.md) before use.
 
-Unchecked items are future work, not existing functionality.
+## ◈ Development & quality
 
-MIT License. Created by Kamlesh Suthar.
+**OMEGA tests:**
+```powershell
+python -m pytest
+```
 
-## Documentation and contributions
+**AURIX Agent tests:**
+```powershell
+cd AURIX-Agent
+py -m unittest discover -s tests -v
+```
 
-- [Security policy](SECURITY.md)
-- [Contribution guide](CONTRIBUTING.md)
-- [Architecture overview](docs/ARCHITECTURE.md)
-- [Threat model and limitations](docs/THREAT_MODEL.md)
-- [Changelog](CHANGELOG.md)
-- [Report a bug](.github/ISSUE_TEMPLATE/bug_report.yml)
+Continuous integration workflows are maintained in [GitHub Actions](.github/workflows/).
 
-Continuous integration: [view GitHub Actions](https://github.com/sutharkamlesh479-gif/test/actions).
+## ◈ Roadmap
+
+- [x] Desktop AI agent with bounded workspace tools
+- [x] Explicit opt-in controls for file writes and test execution
+- [x] Static artifact inspection and event-log analysis
+- [x] Build comparison and JSON/HTML reporting
+- [x] Local OMEGA dashboard and automated tests
+- [ ] Expanded investigation visualization
+- [ ] Additional platform-specific telemetry integrations
+- [ ] More provider and workflow compatibility testing
+
+*Roadmap items are planned work and are not represented as current features.*
+
+## ◈ Documentation
+
+| Resource | Description |
+|---|---|
+| [AURIX Agent README](AURIX-Agent/README.md) | Setup and use of the desktop AI agent |
+| [OMEGA Architecture](docs/ARCHITECTURE.md) | Internal design and evidence model |
+| [Threat Model](docs/THREAT_MODEL.md) | Security assumptions and limitations |
+| [Security Policy](SECURITY.md) | Responsible security reporting |
+| [Contributing](CONTRIBUTING.md) | How to contribute |
+| [Changelog](CHANGELOG.md) | Project changes |
+
+---
+
+<div align="center">
+
+**AURIX — Build intelligently. Investigate responsibly.**
+
+Made with Python by **Kamlesh Suthar**
+
+</div>
